@@ -1,60 +1,62 @@
-﻿using KochetovStreaming.Models;
+using KochetovStreaming.Dtos;
+using KochetovStreaming.Models;
 using KochetovStreaming.Services;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
-namespace KochetovStreaming.Controllers
+namespace KochetovStreaming.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class AuthController : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class AuthController : ControllerBase
+    private readonly IUserService _users;
+    private readonly TokenService _tokens;
+    private readonly IPasswordHasher<User> _hasher;
+
+    public AuthController(IUserService users, TokenService tokens, IPasswordHasher<User> hasher)
     {
-        private readonly AppDbContext _db;
-        private readonly TokenService _tokens;
+        _users = users;
+        _tokens = tokens;
+        _hasher = hasher;
+    }
 
-        public AuthController(AppDbContext db, TokenService tokens)
+    [HttpPost("register")]
+    public async Task<IActionResult> Register(RegisterDto dto)
+    {
+        if (await _users.UsernameExistsAsync(dto.Username))
+            return Conflict("Пользователь с таким именем уже существует");
+        if (await _users.EmailExistsAsync(dto.Email))
+            return Conflict("Почта уже занята");
+        if (!await _users.SubscriptionExistsAsync(dto.SubscriptionId))
+            return BadRequest("Тариф не найден");
+
+        var user = new User
         {
-            _db = db;
-            _tokens = tokens;
-        }
+            Username = dto.Username,
+            Email = dto.Email,
+            Role = "User",
+            SubscriptionId = dto.SubscriptionId
+        };
+        user.PswdHash = _hasher.HashPassword(user, dto.Password);
 
-        [HttpPost("register")]
-        public async Task<IActionResult> Register(RegisterDto dto)
+        await _users.CreateAsync(user);
+        return StatusCode(201, new { user.Username, user.Email, user.Role });
+    }
+
+    [HttpPost("login")]
+    public async Task<IActionResult> Login(LoginDto dto)
+    {
+        var user = await _users.GetByUsernameAsync(dto.Username);
+        if (user is null ||
+            _hasher.VerifyHashedPassword(user, user.PswdHash, dto.Password) == PasswordVerificationResult.Failed)
+            return Unauthorized("Неверное имя пользователя или пароль");
+
+        return Ok(new
         {
-            if (await _db.Users.AnyAsync(u => u.Username == dto.Username))
-                return Conflict("Пользователь с таким именем уже существует");
-            if (await _db.Users.AnyAsync(u => u.Email == dto.Email))
-                return Conflict("Почта уже занята");
-            if (!await _db.Subscriptions.AnyAsync(s => s.Id == dto.SubscriptionId))
-                return BadRequest("Тариф не найден");
-
-            var user = new User
-            {
-                Username = dto.Username,
-                Email = dto.Email,
-                PswdHash = PasswordHasher.Hash(dto.Password),
-                Role = "User",
-                SubscriptionId = dto.SubscriptionId
-            };
-            _db.Users.Add(user);
-            await _db.SaveChangesAsync();
-            return StatusCode(201, new { user.Username, user.Email, user.Role });
-        }
-
-        [HttpPost("login")]
-        public async Task<IActionResult> Login(LoginDto dto)
-        {
-            var user = await _db.Users.FirstOrDefaultAsync(u => u.Username == dto.Username);
-            if (user is null || !PasswordHasher.Verify(dto.Password, user.PswdHash))
-                return Unauthorized("Неверное имя пользователя или пароль");
-
-            return Ok(new
-            {
-                token = _tokens.CreateUserToken(user),
-                username = user.Username,
-                role = user.Role,
-                expiresInMinutes = _tokens.ExpireMinutes
-            });
-        }
+            token = _tokens.CreateUserToken(user),
+            username = user.Username,
+            role = user.Role
+        });
     }
 }

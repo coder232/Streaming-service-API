@@ -5,6 +5,8 @@ using KochetovStreaming.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.Identity;
+
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,9 +14,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>(o =>
     o.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
 
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<ITrackService, TrackService>();
+builder.Services.AddScoped<IPlaylistService, PlaylistService>();
+builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddControllers();
-
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 var jwt = builder.Configuration.GetSection("Jwt");
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -41,6 +47,7 @@ using (var scope = app.Services.CreateScope())
     SeedData.Seed(db);
 }
 
+app.UseHttpsRedirection();
 app.UseAuthentication();   
 app.UseAuthorization();    
 app.MapControllers();

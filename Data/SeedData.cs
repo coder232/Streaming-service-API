@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Identity;
 
 namespace KochetovStreaming.Data;
 
-/// <summary>Начальные данные: тарифы, админ, демо-пользователь и немного музыки.</summary>
 public static class SeedData
 {
     public static void Seed(AppDbContext db)
@@ -14,23 +13,24 @@ public static class SeedData
         var free = new Subscription { DurationMonths = 1, HasAds = true, Benefits = "Базовый тариф с рекламой", Cost = 0 };
         var premium = new Subscription { DurationMonths = 1, HasAds = false, Benefits = "Без рекламы, офлайн-режим", Cost = 9.99m };
         var yearly = new Subscription { DurationMonths = 12, HasAds = false, Benefits = "Годовой премиум", Cost = 99m };
+        var hasher = new PasswordHasher<User>();
 
         var admin = new User
         {
             Username = "admin",
             Email = "admin@kochetov.local",
             Role = "Admin",
-            PswdHash = PasswordHasher.Hash("Admin123!"),
             Subscription = premium
         };
+        admin.PswdHash = hasher.HashPassword(admin, "Admin123!");
         var demo = new User
         {
             Username = "demo",
             Email = "demo@kochetov.local",
             Role = "User",
-            PswdHash = PasswordHasher.Hash("Demo123!"),
             Subscription = free
         };
+        demo.PswdHash = hasher.HashPassword(demo, "Demo123!");
 
         var rock = new Genre { Name = "Rock" };
         var pop = new Genre { Name = "Pop" };

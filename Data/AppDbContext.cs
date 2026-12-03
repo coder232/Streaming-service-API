@@ -1,5 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
-namespace KochetovStreaming.Models
+﻿using KochetovStreaming.Data;
+using Microsoft.EntityFrameworkCore;
+using KochetovStreaming.Models;
+namespace KochetovStreaming.Data
+
 {
     public class AppDbContext : DbContext
     {

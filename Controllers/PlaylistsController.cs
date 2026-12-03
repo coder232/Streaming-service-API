@@ -1,8 +1,7 @@
-﻿using System.Linq;
-using KochetovStreaming.Models;
+using KochetovStreaming.Dtos;
+using KochetovStreaming.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace KochetovStreaming.Controllers;
 
@@ -10,95 +9,58 @@ namespace KochetovStreaming.Controllers;
 [Route("api/[controller]")]
 public class PlaylistsController : ControllerBase
 {
-    private readonly AppDbContext _db;
-    public PlaylistsController(AppDbContext db) => _db = db;
-
-    private static string Fmt(TimeSpan ts) => $"{(int)ts.TotalHours:D2}:{ts.Minutes:D2}:{ts.Seconds:D2}";
+    private readonly IPlaylistService _playlists;
+    public PlaylistsController(IPlaylistService playlists) => _playlists = playlists;
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<PlaylistDto>>> GetAll([FromQuery] string? username)
-    {
-        var query = _db.Playlists.Include(p => p.Tracks).AsQueryable();
-        if (!string.IsNullOrWhiteSpace(username))
-            query = query.Where(p => p.Username == username);
-
-        var list = await query.ToListAsync();
-        return Ok(list.Select(p => new PlaylistDto(p.Id, p.Name, p.Username, p.Tracks.Count, Fmt(p.TotalDuration()))));
-    }
+    public async Task<IActionResult> GetAll(string? username) =>
+        Ok(await _playlists.GetAllAsync(username));
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<PlaylistDetailsDto>> GetById(int id)
+    public async Task<IActionResult> GetById(int id)
     {
-        var p = await _db.Playlists.Include(x => x.Tracks).FirstOrDefaultAsync(x => x.Id == id);
-        if (p is null) return NotFound();
-        return Ok(new PlaylistDetailsDto(p.Id, p.Name, p.Username, Fmt(p.TotalDuration()),
-                                         p.Tracks.Select(TrackDto.From).ToList()));
+        var playlist = await _playlists.GetByIdAsync(id);
+        return playlist is null ? NotFound() : Ok(playlist);
     }
 
     [HttpPost]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Create(PlaylistinputDto dto)
+    public async Task<IActionResult> Create(PlaylistInputDto dto)
     {
-        if (string.IsNullOrWhiteSpace(dto.Username)) return BadRequest("Укажите username владельца");
-
-        var user = await _db.Users.Include(u => u.Subscription).Include(u => u.Playlists)
-                                  .FirstOrDefaultAsync(u => u.Username == dto.Username);
-        if (user is null) return NotFound("Пользователь не найден");
-        if (!user.canMakePlaylist())
-            return Conflict("Достигнут лимит плейлистов для тарифа пользователя");
-
-        var playlist = new Playlist { Name = dto.Name, Username = user.Username };
-        _db.Playlists.Add(playlist);
-        await _db.SaveChangesAsync();
-        return CreatedAtAction(nameof(GetById), new { id = playlist.Id },
-                               new PlaylistDto(playlist.Id, playlist.Name, playlist.Username, 0, Fmt(TimeSpan.Zero)));
+        var result = await _playlists.CreateAsync(dto);
+        if (!result.IsOk) return this.ToErrorResult(result);
+        return CreatedAtAction(nameof(GetById), new { id = result.Value!.Id }, result.Value);
     }
 
     [HttpPut("{id:int}")]
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Rename(int id, PlaylistinputDto dto)
+    public async Task<IActionResult> Rename(int id, PlaylistInputDto dto)
     {
-        var playlist = await _db.Playlists.FindAsync(id);
-        if (playlist is null) return NotFound();
-        playlist.Name = dto.Name;
-        await _db.SaveChangesAsync();
-        return NoContent();
+        var result = await _playlists.RenameAsync(id, dto.Name);
+        return result.IsOk ? NoContent() : this.ToErrorResult(result);
     }
 
     [HttpDelete("{id:int}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
-        var playlist = await _db.Playlists.FindAsync(id);
-        if (playlist is null) return NotFound();
-        _db.Playlists.Remove(playlist);
-        await _db.SaveChangesAsync();
-        return NoContent();
+        var result = await _playlists.DeleteAsync(id);
+        return result.IsOk ? NoContent() : this.ToErrorResult(result);
     }
 
     [HttpPost("{id:int}/tracks/{trackId:int}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> AddTrack(int id, int trackId)
     {
-        var playlist = await _db.Playlists.Include(p => p.Tracks).FirstOrDefaultAsync(p => p.Id == id);
-        if (playlist is null) return NotFound("Плейлист не найден");
-        var track = await _db.Tracks.FindAsync(trackId);
-        if (track is null) return NotFound("Трек не найден");
-
-        if (!playlist.AddTrack(track)) return Conflict("Трек уже есть в плейлисте");
-        await _db.SaveChangesAsync();
-        return NoContent();
+        var result = await _playlists.AddTrackAsync(id, trackId);
+        return result.IsOk ? NoContent() : this.ToErrorResult(result);
     }
 
     [HttpDelete("{id:int}/tracks/{trackId:int}")]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> RemoveTrack(int id, int trackId)
     {
-        var playlist = await _db.Playlists.Include(p => p.Tracks).FirstOrDefaultAsync(p => p.Id == id);
-        if (playlist is null) return NotFound("Плейлист не найден");
-
-        if (!playlist.RemoveTrack(trackId)) return NotFound("Трека нет в плейлисте");
-        await _db.SaveChangesAsync();
-        return NoContent();
+        var result = await _playlists.RemoveTrackAsync(id, trackId);
+        return result.IsOk ? NoContent() : this.ToErrorResult(result);
     }
 }
