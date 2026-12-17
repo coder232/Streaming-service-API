@@ -17,7 +17,7 @@
         public List<Band> Bands { get; set; } = new();
         public List<Playlist> Playlists { get; set; } = new();
 
-        public string DurationText() => $"{(int)Duration.TotalMinutes}: {(int)Duration.Seconds:D2}";
+        public string DurationText() => $"{(int)Duration.TotalMinutes}:{(int)Duration.Seconds:D2}";
 
     }
 }

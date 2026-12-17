@@ -24,6 +24,7 @@ public class TrackDto
     public DateOnly? ReleaseDate { get; init; }
     public int GenreId { get; init; }
     public int AlbumId { get; init; }
+    public List<string> Artists { get; init; } = new();
 
     public static explicit operator TrackDto(Track t) => new()
     {
@@ -33,6 +34,10 @@ public class TrackDto
         DurationSeconds = (int)t.Duration.TotalSeconds,
         ReleaseDate = t.ReleaseDate,
         GenreId = t.GenreId,
-        AlbumId = t.AlbumId
+        AlbumId = t.AlbumId,
+        Artists = t.Musicians.Select(m => m.Name)
+            .Concat(t.Bands.Select(b => b.Name))
+            .Distinct()
+            .ToList()
     };
 }

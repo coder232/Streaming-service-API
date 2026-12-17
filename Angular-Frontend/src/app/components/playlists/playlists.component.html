@@ -1,0 +1,132 @@
+<div class="page-container">
+  <div class="toolbar-row">
+    <div>
+      <h2 class="page-title">Плейлисты</h2>
+      <p class="page-subtitle">Подборки треков пользователей с сортировкой, фильтрацией и управлением составом</p>
+    </div>
+
+    <div class="toolbar-actions">
+      <mat-button-toggle-group
+        [value]="viewMode()"
+        (change)="viewMode.set($event.value)"
+        aria-label="Режим отображения">
+        <mat-button-toggle value="table">
+          <mat-icon>table_rows</mat-icon>
+          Таблица
+        </mat-button-toggle>
+        <mat-button-toggle value="cards">
+          <mat-icon>grid_view</mat-icon>
+          Карточки
+        </mat-button-toggle>
+      </mat-button-toggle-group>
+
+      @if (auth.isAuthenticated()) {
+        <button mat-flat-button color="primary" (click)="openCreateDialog()">
+          <mat-icon>playlist_add</mat-icon>
+          Создать плейлист
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="filters-bar">
+    <mat-form-field appearance="outline" class="owner-field" subscriptSizing="dynamic">
+      <mat-label>Фильтр по владельцу (username)</mat-label>
+      <input matInput [formControl]="ownerFilter" placeholder="Например: demo или admin" />
+      <mat-icon matPrefix>person_search</mat-icon>
+    </mat-form-field>
+
+    <button mat-stroked-button (click)="ownerFilter.setValue('')">
+      <mat-icon>clear</mat-icon>
+      Сбросить
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-box">
+      <mat-spinner diameter="40" />
+    </div>
+  } @else if (playlists().length === 0) {
+    <div class="empty-state">
+      <p>Плейлисты не найдены.</p>
+    </div>
+  } @else if (viewMode() === 'table') {
+    <div class="table-card">
+      <table mat-table [dataSource]="dataSource" matSort class="full-width">
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+          <td mat-cell *matCellDef="let p">{{ p.id }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Название</th>
+          <td mat-cell *matCellDef="let p">
+            <a [routerLink]="['/playlists', p.id]" class="playlist-link">{{ p.name }}</a>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="owner">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Владелец</th>
+          <td mat-cell *matCellDef="let p">{{ p.owner }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="tracksNumber">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Треков</th>
+          <td mat-cell *matCellDef="let p">{{ p.tracksNumber }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="totalDuration">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Длительность</th>
+          <td mat-cell *matCellDef="let p">{{ p.totalDuration }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Действия</th>
+          <td mat-cell *matCellDef="let p">
+            <a mat-icon-button color="primary" [routerLink]="['/playlists', p.id]" title="Открыть">
+              <mat-icon>open_in_new</mat-icon>
+            </a>
+            @if (auth.isAdmin()) {
+              <button mat-icon-button color="primary" (click)="openRenameDialog(p)" title="Переименовать">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" (click)="deletePlaylist(p)" title="Удалить">
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </div>
+  } @else {
+    <div class="cards-grid">
+      @for (p of playlists(); track p.id) {
+        <mat-card class="playlist-card">
+          <mat-card-header>
+            <div mat-card-avatar class="playlist-avatar">
+              <mat-icon>queue_music</mat-icon>
+            </div>
+            <mat-card-title>{{ p.name }}</mat-card-title>
+            <mat-card-subtitle>Владелец: {{ p.owner }}</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="card-meta">
+              <span>Треков: <strong>{{ p.tracksNumber }}</strong></span>
+              <span>Общая длительность: <strong>{{ p.totalDuration }}</strong></span>
+            </div>
+          </mat-card-content>
+          <mat-card-actions align="end">
+            <a mat-button color="primary" [routerLink]="['/playlists', p.id]">Открыть</a>
+            @if (auth.isAdmin()) {
+              <button mat-button (click)="openRenameDialog(p)">Изменить</button>
+              <button mat-button color="warn" (click)="deletePlaylist(p)">Удалить</button>
+            }
+          </mat-card-actions>
+        </mat-card>
+      }
+    </div>
+  }
+</div>

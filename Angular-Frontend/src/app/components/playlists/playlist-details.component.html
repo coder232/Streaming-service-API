@@ -1,0 +1,74 @@
+<div class="page-container">
+  <a mat-button routerLink="/playlists" class="back-link">
+    <mat-icon>arrow_back</mat-icon>
+    Ко всем плейлистам
+  </a>
+
+  @if (playlist(); as pl) {
+    <mat-card class="details-header-card">
+      <mat-card-title>{{ pl.name }}</mat-card-title>
+      <mat-card-subtitle>
+        Владелец: <strong>{{ pl.owner }}</strong> · Треков: <strong>{{ pl.tracks.length }}</strong> ·
+        Общая длительность: <strong>{{ pl.totalDuration }}</strong>
+      </mat-card-subtitle>
+    </mat-card>
+
+    @if (auth.isAdmin()) {
+      <div class="filters-bar add-track-bar">
+        <mat-form-field appearance="outline" class="track-select" subscriptSizing="dynamic">
+          <mat-label>Добавить трек в плейлист</mat-label>
+          <mat-select [formControl]="selectedTrackId">
+            @for (t of allTracks(); track t.id) {
+              <mat-option [value]="t.id">{{ t.name }} ({{ t.duration }})</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <button mat-flat-button color="primary" [disabled]="selectedTrackId.invalid" (click)="addTrack()">
+          <mat-icon>add</mat-icon>
+          Добавить
+        </button>
+      </div>
+    }
+
+    <div class="table-card">
+      <table mat-table [dataSource]="pl.tracks" class="full-width">
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef>ID</th>
+          <td mat-cell *matCellDef="let t">{{ t.id }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Название</th>
+          <td mat-cell *matCellDef="let t"><strong>{{ t.name }}</strong></td>
+        </ng-container>
+
+        <ng-container matColumnDef="duration">
+          <th mat-header-cell *matHeaderCellDef>Длительность</th>
+          <td mat-cell *matCellDef="let t">{{ t.duration }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="releaseDate">
+          <th mat-header-cell *matHeaderCellDef>Дата релиза</th>
+          <td mat-cell *matCellDef="let t">{{ t.releaseDate || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Действия</th>
+          <td mat-cell *matCellDef="let t">
+            @if (auth.isAdmin()) {
+              <button mat-icon-button color="warn" (click)="removeTrack(t.id)" title="Убрать из плейлиста">
+                <mat-icon>remove_circle_outline</mat-icon>
+              </button>
+            } @else {
+              <span>—</span>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </div>
+  }
+</div>

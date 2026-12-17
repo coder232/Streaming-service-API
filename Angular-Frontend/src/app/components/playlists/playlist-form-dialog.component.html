@@ -1,0 +1,28 @@
+<h2 mat-dialog-title>{{ isEdit() ? 'Переименовать плейлист' : 'Создать плейлист' }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" class="dialog-form">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Название плейлиста</mat-label>
+      <input matInput formControlName="name" maxlength="100" />
+      @if (form.controls.name.hasError('required')) {
+        <mat-error>Введите название плейлиста</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Владелец (username)</mat-label>
+      <input matInput formControlName="username" placeholder="demo или admin" />
+      @if (form.controls.username.hasError('required')) {
+        <mat-error>Укажите владельца</mat-error>
+      }
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Отмена</button>
+  <button mat-flat-button color="primary" (click)="save()" [disabled]="form.invalid">
+    {{ isEdit() ? 'Сохранить' : 'Создать' }}
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,36 @@
+mat-drawer-container {
+  min-height: calc(100vh - 64px - 48px);
+}
+
+mat-drawer {
+  width: 220px;
+  background: #1a1a1a;
+  border-right: 1px solid #333;
+}
+
+mat-drawer-content {
+  padding: 16px;
+  background: #121212;
+}
+
+.active-nav {
+  background-color: rgba(76, 175, 80, 0.2);
+  color: #81c784;
+  font-weight: 600;
+}
+
+mat-list-item {
+  color: #e0e0e0;
+}
+
+mat-list-item:hover {
+  background-color: #2d2d2d;
+}
+
+mat-icon[matListItemIcon] {
+  color: #b0b0b0;
+}
+
+.active-nav mat-icon[matListItemIcon] {
+  color: #81c784;
+}

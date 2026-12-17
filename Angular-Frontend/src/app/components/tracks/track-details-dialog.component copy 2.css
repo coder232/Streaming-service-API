@@ -1,0 +1,50 @@
+.details-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #e0e0e0;
+}
+
+.details-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 340px;
+  padding-top: 6px;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #333;
+}
+
+.detail-label {
+  color: #9e9e9e;
+  font-size: 0.9rem;
+}
+
+.detail-value {
+  font-weight: 600;
+  color: #e0e0e0;
+  text-align: right;
+}
+
+.genre-pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #1b5e20;
+  color: #81c784;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+@media (max-width: 500px) {
+  .details-grid {
+    min-width: 0;
+  }
+}

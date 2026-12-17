@@ -24,7 +24,7 @@ public class PlaylistsController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Roles = "Admin")]
+    [Authorize]
     public async Task<IActionResult> Create(PlaylistInputDto dto)
     {
         var result = await _playlists.CreateAsync(dto);
@@ -49,7 +49,7 @@ public class PlaylistsController : ControllerBase
     }
 
     [HttpPost("{id:int}/tracks/{trackId:int}")]
-    [Authorize(Roles = "Admin")]
+    [Authorize]
     public async Task<IActionResult> AddTrack(int id, int trackId)
     {
         var result = await _playlists.AddTrackAsync(id, trackId);
@@ -57,7 +57,7 @@ public class PlaylistsController : ControllerBase
     }
 
     [HttpDelete("{id:int}/tracks/{trackId:int}")]
-    [Authorize(Roles = "Admin")]
+    [Authorize]
     public async Task<IActionResult> RemoveTrack(int id, int trackId)
     {
         var result = await _playlists.RemoveTrackAsync(id, trackId);

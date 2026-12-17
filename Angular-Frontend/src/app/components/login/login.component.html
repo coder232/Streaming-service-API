@@ -1,0 +1,102 @@
+<div class="login-container">
+  <h2>Авторизация KochetovStreaming</h2>
+
+  @if (errorMessage()) {
+    <div class="alert-error">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <mat-tab-group animationDuration="150ms">
+    <mat-tab label="Вход">
+      <form [formGroup]="loginForm" (ngSubmit)="onLoginSubmit()" class="form-body" novalidate>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Логин (username)</mat-label>
+          <input matInput formControlName="username" placeholder="Введите логин" />
+          @if (loginForm.controls.username.hasError('required')) {
+            <mat-error>Логин обязателен</mat-error>
+          } @else if (loginForm.controls.username.hasError('minlength')) {
+            <mat-error>Минимум 2 символа</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Пароль</mat-label>
+          <input matInput [type]="hidePassword() ? 'password' : 'text'" formControlName="password" />
+          <button mat-icon-button matSuffix type="button" (click)="hidePassword.set(!hidePassword())" tabindex="-1">
+            <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (loginForm.controls.password.hasError('required')) {
+            <mat-error>Пароль обязателен</mat-error>
+          } @else if (loginForm.controls.password.hasError('minlength')) {
+            <mat-error>Минимум 6 символов</mat-error>
+          }
+        </mat-form-field>
+
+        <button mat-raised-button color="primary" type="submit" [disabled]="loading()" class="full-width submit-btn">
+          Войти
+        </button>
+
+        <div class="demo-box">
+          <span>Демо-аккаунты:</span>
+          <div class="demo-buttons">
+            <button mat-stroked-button type="button" (click)="fillDemo('admin', 'Admin123!')">admin</button>
+            <button mat-stroked-button type="button" (click)="fillDemo('demo', 'Demo123!')">demo</button>
+          </div>
+        </div>
+      </form>
+    </mat-tab>
+
+    <mat-tab label="Регистрация">
+      <form [formGroup]="registerForm" (ngSubmit)="onRegisterSubmit()" class="form-body" novalidate>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Имя пользователя</mat-label>
+          <input matInput formControlName="username" />
+          @if (registerForm.controls.username.hasError('required')) {
+            <mat-error>Имя пользователя обязательно</mat-error>
+          } @else if (registerForm.controls.username.hasError('minlength')) {
+            <mat-error>Минимум 3 символа</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email</mat-label>
+          <input matInput type="email" formControlName="email" />
+          @if (registerForm.controls.email.hasError('required')) {
+            <mat-error>Email обязателен</mat-error>
+          } @else if (registerForm.controls.email.hasError('email')) {
+            <mat-error>Некорректный email</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Пароль</mat-label>
+          <input matInput [type]="hideRegPassword() ? 'password' : 'text'" formControlName="password" />
+          <button mat-icon-button matSuffix type="button" (click)="hideRegPassword.set(!hideRegPassword())" tabindex="-1">
+            <mat-icon>{{ hideRegPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (registerForm.controls.password.hasError('required')) {
+            <mat-error>Пароль обязателен</mat-error>
+          } @else if (registerForm.controls.password.hasError('minlength')) {
+            <mat-error>Минимум 6 символов</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Тарифный план</mat-label>
+          <mat-select formControlName="subscriptionId">
+            @for (sub of subscriptions(); track sub.id) {
+              <mat-option [value]="sub.id">
+                {{ sub.benefits }} ({{ sub.cost === 0 ? 'Бесплатно' : sub.cost + ' $' }})
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <button mat-raised-button color="primary" type="submit" [disabled]="loading()" class="full-width submit-btn">
+          Зарегистрироваться
+        </button>
+      </form>
+    </mat-tab>
+  </mat-tab-group>
+</div>

@@ -1,0 +1,205 @@
+<div class="page-container">
+  <div class="toolbar-row">
+    <div>
+      <h2 class="page-title">Аналитика и отчёты</h2>
+      <p class="page-subtitle">Сводные данные серверного API по плейлистам, трекам, музыкантам, подпискам и жанрам</p>
+    </div>
+    <button mat-stroked-button color="primary" (click)="loadAllReports()">
+      <mat-icon>refresh</mat-icon>
+      Обновить все отчёты
+    </button>
+  </div>
+
+  <mat-tab-group animationDuration="150ms">
+    <mat-tab label="Сводка плейлистов">
+      <div class="tab-body">
+        <div class="filters-bar">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Мин. количество треков</mat-label>
+            <input matInput type="number" [formControl]="minTracksControl" min="0" />
+          </mat-form-field>
+          <button mat-flat-button color="primary" (click)="loadPlaylistsSummary()">Применить</button>
+        </div>
+
+        <div class="table-card">
+          <table mat-table [dataSource]="playlistsSummary()" class="full-width">
+            <ng-container matColumnDef="playlist">
+              <th mat-header-cell *matHeaderCellDef>Плейлист</th>
+              <td mat-cell *matCellDef="let r"><strong>{{ r.playlist }}</strong></td>
+            </ng-container>
+            <ng-container matColumnDef="owner">
+              <th mat-header-cell *matHeaderCellDef>Владелец</th>
+              <td mat-cell *matCellDef="let r">{{ r.owner }} ({{ r.ownerEmail }})</td>
+            </ng-container>
+            <ng-container matColumnDef="subscription">
+              <th mat-header-cell *matHeaderCellDef>Тариф</th>
+              <td mat-cell *matCellDef="let r">{{ r.subscription }}</td>
+            </ng-container>
+            <ng-container matColumnDef="tracksCount">
+              <th mat-header-cell *matHeaderCellDef>Треков</th>
+              <td mat-cell *matCellDef="let r">{{ r.tracksCount }}</td>
+            </ng-container>
+            <ng-container matColumnDef="totalDuration">
+              <th mat-header-cell *matHeaderCellDef>Длительность</th>
+              <td mat-cell *matCellDef="let r">{{ r.totalDuration }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="playlistCols"></tr>
+            <tr mat-row *matRowDef="let row; columns: playlistCols;"></tr>
+          </table>
+        </div>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Детали треков">
+      <div class="tab-body">
+        <div class="filters-bar">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Жанр (название)</mat-label>
+            <input matInput [formControl]="genreControl" placeholder="Rock, Pop, Hip-Hop" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Мин. длительность (сек.)</mat-label>
+            <input matInput type="number" [formControl]="minSecondsControl" min="0" />
+          </mat-form-field>
+          <button mat-flat-button color="primary" (click)="loadTracksDetails()">Применить</button>
+        </div>
+
+        <div class="table-card">
+          <table mat-table [dataSource]="tracksDetails()" class="full-width">
+            <ng-container matColumnDef="track">
+              <th mat-header-cell *matHeaderCellDef>Трек</th>
+              <td mat-cell *matCellDef="let r"><strong>{{ r.track }}</strong></td>
+            </ng-container>
+            <ng-container matColumnDef="duration">
+              <th mat-header-cell *matHeaderCellDef>Длительность</th>
+              <td mat-cell *matCellDef="let r">{{ r.duration }}</td>
+            </ng-container>
+            <ng-container matColumnDef="genre">
+              <th mat-header-cell *matHeaderCellDef>Жанр</th>
+              <td mat-cell *matCellDef="let r">{{ r.genre }}</td>
+            </ng-container>
+            <ng-container matColumnDef="album">
+              <th mat-header-cell *matHeaderCellDef>Альбом</th>
+              <td mat-cell *matCellDef="let r">{{ r.album || '—' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="artists">
+              <th mat-header-cell *matHeaderCellDef>Исполнители</th>
+              <td mat-cell *matCellDef="let r">{{ r.artists.join(', ') || '—' }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="trackCols"></tr>
+            <tr mat-row *matRowDef="let row; columns: trackCols;"></tr>
+          </table>
+        </div>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Топ музыкантов">
+      <div class="tab-body">
+        <div class="filters-bar">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Количество (count)</mat-label>
+            <input matInput type="number" [formControl]="countControl" min="1" max="50" />
+          </mat-form-field>
+          <button mat-flat-button color="primary" (click)="loadTopMusicians()">Применить</button>
+        </div>
+
+        <div class="table-card">
+          <table mat-table [dataSource]="topMusicians()" class="full-width">
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef>Музыкант</th>
+              <td mat-cell *matCellDef="let r"><strong>{{ r.name }}</strong></td>
+            </ng-container>
+            <ng-container matColumnDef="monthlyListeners">
+              <th mat-header-cell *matHeaderCellDef>Слушателей/мес.</th>
+              <td mat-cell *matCellDef="let r">{{ r.monthlyListeners }}</td>
+            </ng-container>
+            <ng-container matColumnDef="isPopular">
+              <th mat-header-cell *matHeaderCellDef>Популярный</th>
+              <td mat-cell *matCellDef="let r">{{ r.isPopular ? 'Да' : 'Нет' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="tracksCount">
+              <th mat-header-cell *matHeaderCellDef>Треков</th>
+              <td mat-cell *matCellDef="let r">{{ r.tracksCount }}</td>
+            </ng-container>
+            <ng-container matColumnDef="bands">
+              <th mat-header-cell *matHeaderCellDef>Группы</th>
+              <td mat-cell *matCellDef="let r">{{ r.bands.join(', ') || 'Сольно' }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="musicianCols"></tr>
+            <tr mat-row *matRowDef="let row; columns: musicianCols;"></tr>
+          </table>
+        </div>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Пользователи и подписки">
+      <div class="tab-body">
+        <div class="filters-bar">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Фильтр по рекламе</mat-label>
+            <mat-select [formControl]="withoutAdsControl">
+              <mat-option [value]="null">Все пользователи</mat-option>
+              <mat-option [value]="true">Без рекламы</mat-option>
+              <mat-option [value]="false">С рекламой</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <button mat-flat-button color="primary" (click)="loadUsersSubscriptions()">Применить</button>
+        </div>
+
+        <div class="table-card">
+          <table mat-table [dataSource]="usersSubscriptions()" class="full-width">
+            <ng-container matColumnDef="username">
+              <th mat-header-cell *matHeaderCellDef>Пользователь</th>
+              <td mat-cell *matCellDef="let r"><strong>{{ r.username }}</strong></td>
+            </ng-container>
+            <ng-container matColumnDef="email">
+              <th mat-header-cell *matHeaderCellDef>Email</th>
+              <td mat-cell *matCellDef="let r">{{ r.email }}</td>
+            </ng-container>
+            <ng-container matColumnDef="role">
+              <th mat-header-cell *matHeaderCellDef>Роль</th>
+              <td mat-cell *matCellDef="let r">{{ r.role }}</td>
+            </ng-container>
+            <ng-container matColumnDef="subscription">
+              <th mat-header-cell *matHeaderCellDef>Подписка</th>
+              <td mat-cell *matCellDef="let r">{{ r.subscription }}</td>
+            </ng-container>
+            <ng-container matColumnDef="monthlyCost">
+              <th mat-header-cell *matHeaderCellDef>Цена/мес.</th>
+              <td mat-cell *matCellDef="let r">{{ r.monthlyCost }} $</td>
+            </ng-container>
+            <ng-container matColumnDef="playlistsCount">
+              <th mat-header-cell *matHeaderCellDef>Плейлистов</th>
+              <td mat-cell *matCellDef="let r">{{ r.playlistsCount }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="userCols"></tr>
+            <tr mat-row *matRowDef="let row; columns: userCols;"></tr>
+          </table>
+        </div>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Статистика жанров">
+      <div class="tab-body">
+        <div class="table-card">
+          <table mat-table [dataSource]="genreStats()" class="full-width">
+            <ng-container matColumnDef="genre">
+              <th mat-header-cell *matHeaderCellDef>Жанр</th>
+              <td mat-cell *matCellDef="let r"><strong>{{ r.genre }}</strong></td>
+            </ng-container>
+            <ng-container matColumnDef="tracksCount">
+              <th mat-header-cell *matHeaderCellDef>Количество треков</th>
+              <td mat-cell *matCellDef="let r">{{ r.tracksCount }}</td>
+            </ng-container>
+            <ng-container matColumnDef="totalDuration">
+              <th mat-header-cell *matHeaderCellDef>Общая длительность</th>
+              <td mat-cell *matCellDef="let r">{{ r.totalDuration }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="genreCols"></tr>
+            <tr mat-row *matRowDef="let row; columns: genreCols;"></tr>
+          </table>
+        </div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

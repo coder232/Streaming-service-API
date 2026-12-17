@@ -21,7 +21,11 @@ public class TrackService : ITrackService
 
     public async Task<IReadOnlyList<TrackDto>> GetAllAsync(int? genreId, string? search)
     {
-        var query = _db.Tracks.AsQueryable();
+        var query = _db.Tracks
+            .Include(t => t.Musicians)
+            .Include(t => t.Bands)
+            .AsQueryable();
+
         if (genreId.HasValue)
             query = query.Where(t => t.GenreId == genreId.Value);
         if (!string.IsNullOrWhiteSpace(search))
@@ -31,12 +35,15 @@ public class TrackService : ITrackService
         }
 
         var tracks = await query.OrderBy(t => t.Name).ToListAsync();
-        return tracks.Select(t => (TrackDto)t).ToList();   
+        return tracks.Select(t => (TrackDto)t).ToList();
     }
 
     public async Task<TrackDto?> GetByIdAsync(int id)
     {
-        var track = await _db.Tracks.FindAsync(id);
+        var track = await _db.Tracks
+            .Include(t => t.Musicians)
+            .Include(t => t.Bands)
+            .FirstOrDefaultAsync(t => t.Id == id);
         return track is null ? null : (TrackDto)track;
     }
 

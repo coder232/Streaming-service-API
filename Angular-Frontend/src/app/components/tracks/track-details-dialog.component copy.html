@@ -1,0 +1,37 @@
+<h2 mat-dialog-title class="details-title">
+  <mat-icon>audiotrack</mat-icon>
+  <span>{{ data.track.name }}</span>
+</h2>
+
+<mat-dialog-content>
+  <div class="details-grid">
+    <div class="detail-row">
+      <span class="detail-label">ID трека</span>
+      <span class="detail-value">#{{ data.track.id }}</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Автор / Исполнители</span>
+      <span class="detail-value">{{ data.track.artists?.length ? data.track.artists!.join(', ') : 'Не указаны' }}</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Жанр</span>
+      <span class="detail-value"><span class="genre-pill">{{ data.genreName }}</span></span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Альбом</span>
+      <span class="detail-value">{{ data.albumName }}</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Длительность</span>
+      <span class="detail-value">{{ data.track.duration }} ({{ data.track.durationSeconds }} сек.)</span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-label">Дата релиза</span>
+      <span class="detail-value">{{ data.track.releaseDate || 'Не указана' }}</span>
+    </div>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-flat-button color="primary" mat-dialog-close>Закрыть</button>
+</mat-dialog-actions>

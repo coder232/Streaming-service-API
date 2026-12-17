@@ -1,0 +1,19 @@
+.back-link {
+  margin-bottom: 12px;
+}
+
+.details-header-card {
+  padding: 20px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  background: #1e1e1e;
+  border: 1px solid #333;
+}
+
+.add-track-bar {
+  margin-bottom: 16px;
+}
+
+.track-select {
+  flex: 1 1 300px;
+}

@@ -1,0 +1,136 @@
+<div class="page-container">
+  <div class="toolbar-row">
+    <div>
+      <h2 class="page-title">Каталог треков</h2>
+      <p class="page-subtitle">Нажмите на трек, чтобы открыть подробную карточку с авторами, альбомом и датой релиза</p>
+    </div>
+
+    <div class="toolbar-actions">
+      <mat-button-toggle-group
+        [value]="viewMode()"
+        (change)="viewMode.set($event.value)"
+        aria-label="Режим отображения">
+        <mat-button-toggle value="table">
+          <mat-icon>table_rows</mat-icon>
+          Таблица
+        </mat-button-toggle>
+        <mat-button-toggle value="cards">
+          <mat-icon>grid_view</mat-icon>
+          Карточки
+        </mat-button-toggle>
+      </mat-button-toggle-group>
+
+      @if (auth.isAdmin()) {
+        <button mat-flat-button color="primary" (click)="openCreateDialog()">
+          <mat-icon>add</mat-icon>
+          Добавить трек
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="filters-bar">
+    <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+      <mat-label>Поиск по названию трека</mat-label>
+      <input matInput [formControl]="searchControl" placeholder="Например: Kazanova" />
+      <mat-icon matPrefix>search</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="genre-field" subscriptSizing="dynamic">
+      <mat-label>Жанр</mat-label>
+      <mat-select [formControl]="genreFilterControl">
+        <mat-option [value]="null">Все жанры</mat-option>
+        @for (g of genres(); track g.id) {
+          <mat-option [value]="g.id">{{ g.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <button mat-stroked-button (click)="resetFilters()">
+      <mat-icon>clear</mat-icon>
+      Сбросить
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-box">
+      <mat-spinner diameter="40" />
+    </div>
+  } @else if (tracks().length === 0) {
+    <div class="empty-state">
+      <p>Треки не найдены по текущим фильтрам.</p>
+    </div>
+  } @else if (viewMode() === 'table') {
+    <div class="table-card">
+      <table mat-table [dataSource]="dataSource" matSort class="full-width">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Трек</th>
+          <td mat-cell *matCellDef="let t" class="track-name-cell">{{ t.name }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="genreId">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Жанр</th>
+          <td mat-cell *matCellDef="let t">
+            <span class="genre-pill">{{ getGenreName(t.genreId) }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Действия</th>
+          <td mat-cell *matCellDef="let t" class="actions-cell">
+            <button mat-icon-button color="primary" (click)="openDetailsDialog(t); $event.stopPropagation()" title="Карточка трека">
+              <mat-icon>info</mat-icon>
+            </button>
+            @if (auth.isAdmin()) {
+              <button mat-icon-button color="primary" (click)="openEditDialog(t, $event)" title="Редактировать">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" (click)="deleteTrack(t, $event)" title="Удалить">
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+            <button mat-icon-button class="play-btn" (click)="playTrack(t); $event.stopPropagation()" title="Воспроизвести">
+              <mat-icon>play_arrow</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="clickable-row" (click)="openDetailsDialog(row)"></tr>
+      </table>
+    </div>
+  } @else {
+    <div class="cards-grid">
+      @for (t of tracks(); track t.id) {
+        <mat-card class="track-card clickable-card" (click)="openDetailsDialog(t)">
+          <mat-card-header>
+            <div mat-card-avatar class="track-avatar">
+              <mat-icon>audiotrack</mat-icon>
+            </div>
+            <mat-card-title>{{ t.name }}</mat-card-title>
+            <mat-card-subtitle>
+              <span class="genre-pill">{{ getGenreName(t.genreId) }}</span>
+            </mat-card-subtitle>
+          </mat-card-header>
+
+          @if (auth.isAdmin()) {
+            <mat-card-actions align="end">
+              <button mat-button color="primary" (click)="openEditDialog(t, $event)">
+                <mat-icon>edit</mat-icon>
+                Изменить
+              </button>
+              <button mat-button color="warn" (click)="deleteTrack(t, $event)">
+                <mat-icon>delete</mat-icon>
+                Удалить
+              </button>
+            </mat-card-actions>
+          }
+
+          <button mat-icon-button class="play-btn card-play-btn" (click)="playTrack(t); $event.stopPropagation()" title="Воспроизвести">
+            <mat-icon>play_arrow</mat-icon>
+          </button>
+        </mat-card>
+      }
+    </div>
+  }
+</div>

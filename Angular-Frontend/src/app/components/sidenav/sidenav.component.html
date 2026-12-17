@@ -1,0 +1,25 @@
+<mat-drawer-container>
+  <mat-drawer #drawer mode="side" opened>
+    <mat-list role="list">
+      <a mat-list-item role="listitem" [routerLink]="['/tracks']" routerLinkActive="active-nav">
+        <mat-icon matListItemIcon>music_note</mat-icon>
+        <span matListItemTitle>Треки</span>
+      </a>
+      <a mat-list-item role="listitem" [routerLink]="['/playlists']" routerLinkActive="active-nav">
+        <mat-icon matListItemIcon>queue_music</mat-icon>
+        <span matListItemTitle>Плейлисты</span>
+      </a>
+      <a mat-list-item role="listitem" [routerLink]="['/reports']" routerLinkActive="active-nav">
+        <mat-icon matListItemIcon>bar_chart</mat-icon>
+        <span matListItemTitle>Отчёты</span>
+      </a>
+      <a mat-list-item role="listitem" [routerLink]="['/login']" routerLinkActive="active-nav">
+        <mat-icon matListItemIcon>login</mat-icon>
+        <span matListItemTitle>Авторизация</span>
+      </a>
+    </mat-list>
+  </mat-drawer>
+  <mat-drawer-content>
+    <router-outlet></router-outlet>
+  </mat-drawer-content>
+</mat-drawer-container>

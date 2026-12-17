@@ -1,0 +1,24 @@
+<app-header [sidenavDrawer]="sidenav"></app-header>
+<app-sidenav (setSidenavControl)="setSidenav($event)"></app-sidenav>
+
+<footer>
+  KochetovStreaming · Технологии кроссплатформенной разработки 2026
+</footer>
+
+@if (player.currentTrack()) {
+  <div class="player-bar" [class.playing]="player.isPlaying()">
+    <button class="player-play-pause" (click)="player.togglePlay()">
+      <mat-icon>{{ player.isPlaying() ? 'pause' : 'play_arrow' }}</mat-icon>
+    </button>
+    <div class="player-info">
+      <div class="player-title">{{ player.currentTrack()?.name }}</div>
+      <div class="player-artist">{{ player.currentTrack()?.artists?.join(', ') || 'Неизвестный исполнитель' }}</div>
+    </div>
+    <div class="player-slider-container">
+      <input type="range" class="player-slider" disabled />
+    </div>
+    <button class="player-close" (click)="player.stopPlayback()" title="Остановить">
+      <mat-icon>stop</mat-icon>
+    </button>
+  </div>
+}

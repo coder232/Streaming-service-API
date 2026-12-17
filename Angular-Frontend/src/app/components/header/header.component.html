@@ -1,0 +1,27 @@
+<mat-toolbar>
+  <button type="button" mat-icon-button (click)="toggleSidenav()" aria-label="Открыть меню">
+    <mat-icon>menu</mat-icon>
+  </button>
+  <a mat-icon-button routerLink="/tracks" aria-label="На главную" title="На главную">
+    <mat-icon>dashboard</mat-icon>
+  </a>
+
+  <h1><a routerLink="/tracks" class="brand-link">{{ title }}</a></h1>
+  <span class="spacer"></span>
+
+  <h1>{{ title }}</h1>
+  <span class="spacer"></span>
+
+  @if (auth.currentUser(); as user) {
+    <span class="user-chip">{{ user.username }} ({{ user.role }})</span>
+    <button mat-stroked-button class="header-btn" (click)="logout()">
+      <mat-icon>logout</mat-icon>
+      Выйти
+    </button>
+  } @else {
+    <a mat-stroked-button class="header-btn" routerLink="/login">
+      <mat-icon>login</mat-icon>
+      Войти
+    </a>
+  }
+</mat-toolbar>

@@ -1,0 +1,15 @@
+.page-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #e0e0e0;
+}
+
+.page-subtitle {
+  margin: 4px 0 0;
+  color: #9e9e9e;
+}
+
+.tab-body {
+  padding-top: 16px;
+}
